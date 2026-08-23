@@ -265,8 +265,8 @@
                   </p>
 
                   <div class="pt-2 w-full h-32 rounded-lg overflow-hidden shadow-sm border border-neutral-200">
-  <iframe src="https://maps.google.com/maps?q=KOKOYA,%205%20Rue%20des%20Batignolles&t=&z=15&ie=UTF8&iwloc=&output=embed&hl=en" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-</div>
+                    <iframe src="https://maps.google.com/maps?q=KOKOYA,%205%20Rue%20des%20Batignolles&t=&z=15&ie=UTF8&iwloc=&output=embed&hl=en" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  </div>
                 </div>
               </div>
             </div>
@@ -369,7 +369,7 @@
               <p class="text-lg md:text-xl font-bold text-neutral-900 leading-relaxed tracking-[0.02em] space-y-2">
                 <span lang="fr" class="block">
                   ⚠️ Nous acceptons les demandes de réservation <span class="underline">uniquement à partir de 1 jour à l'avance</span>. <br>
-                  <span class="text-red-700 font-extrabold block mt-2 mb-2">Tant que vous n'avez pas reçu notre e-mail de confirmation, your réservation n'est PAS validée !</span>
+                  <span class="text-red-700 font-extrabold block mt-2 mb-2">Tant que vous n'avez pas reçu notre e-mail de confirmation, votre réservation n'est PAS validée !</span>
                   Pour les réservations du jour même, la priorité est accordée aux appels téléphoniques (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
                 <span lang="en" class="block">
@@ -496,7 +496,7 @@
                 <span lang="en">Request Successfully Received</span>
               </h4>
               <p class="text-neutral-500 text-sm max-w-sm mx-auto leading-relaxed">
-                <span lang="fr">Merci pour votre intérêt. We vérifions la disponibilité de notre comptoir et vous recontacterons d'ici 24 heures par e-mail pour confirmer votre réservation.</span>
+                <span lang="fr">Merci pour votre intérêt. Nous vérifions la disponibilité de notre comptoir et vous recontacterons d'ici 24 heures par e-mail pour confirmer votre réservation.</span>
                 <span lang="en">Thank you for your interest. We are reviewing our counter availability and will contact you within 24 hours via email to confirm your booking.</span>
               </p>
               <button id="reset-booking" class="text-xs uppercase tracking-[0.1em] text-bronze-300 hover:underline">
@@ -565,15 +565,45 @@
       </div>
     </footer>
 
-    <!-- ==================== MENU ITEM DETAIL POPUP ==================== -->
-    <div id="menu-popup" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6">
-      <div id="menu-popup-backdrop" class="absolute inset-0 bg-neutral-950/60 backdrop-blur-sm"></div>
-      <div class="relative bg-white rounded-lg shadow-2xl max-w-md w-full p-8 md:p-10">
-        <button type="button" id="menu-popup-close" class="absolute top-4 right-4 text-2xl text-neutral-400 hover:text-neutral-900 transition-colors">
+    <!-- ==================== VACATION POPUP (COMPACT & SEETHROUGH) ==================== -->
+    <div id="vacation-popup" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div id="vacation-popup-backdrop" class="absolute inset-0 backdrop-blur-sm"></div>
+      <div class="relative bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl max-w-xs w-full px-6 pt-10 pb-7 border border-neutral-100 text-center space-y-3">
+
+        <!-- Close button: large -->
+        <button type="button" id="vacation-popup-close" class="absolute top-3 right-3 text-3xl text-neutral-400 hover:text-neutral-900 transition-colors leading-none">
           <i class="ri-close-line"></i>
         </button>
-        <h3 id="menu-popup-title" class="text-xl md:text-2xl font-bold text-neutral-900 tracking-[0.05em] mb-4"></h3>
-        <div id="menu-popup-body" class="text-neutral-600 text-base md:text-lg leading-relaxed font-light tracking-[0.02em]"></div>
+
+        <!-- Main text: large & prominent -->
+        <div class="space-y-1">
+          <h3 class="text-2xl md:text-3xl font-bold text-neutral-900 tracking-[0.03em] leading-tight">
+            <span lang="fr">Fermeture Annuelle</span>
+          </h3>
+          <p class="text-xl md:text-2xl font-bold text-bronze-400 tracking-[0.02em]">
+            <span lang="fr">Du 4 au 24 août inclus </span></p>
+            <p class="text-base text-red-700"><i>We're closed from August 4th to 24th</i></p>
+          
+        </div>
+
+        <!-- Small message -->
+        <p class="text-xs text-neutral-500 leading-relaxed font-light pt-1">
+          <span lang="fr">Toute l'équipe vous souhaite d'excellentes vacances et aura le plaisir de vous retrouver dès le 25 août.</span>
+          <span lang="en">The whole team wishes you a wonderful summer and looks forward to welcoming you back on August 25th.</span>
+        </p>
+
+      </div>
+    </div>
+
+    <!-- ==================== MENU ITEM DETAIL POPUP ==================== -->
+    <div id="menu-popup" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div id="menu-popup-backdrop" class="absolute inset-0 bg-neutral-950/40 backdrop-blur-[2px]"></div>
+      <div class="relative bg-white/95 rounded-lg shadow-xl max-w-sm w-full p-6 md:p-8 border border-neutral-200/80">
+        <button type="button" id="menu-popup-close" class="absolute top-3 right-3 text-xl text-neutral-400 hover:text-neutral-900 transition-colors">
+          <i class="ri-close-line"></i>
+        </button>
+        <h3 id="menu-popup-title" class="text-lg font-bold text-neutral-900 tracking-[0.05em] mb-3"></h3>
+        <div id="menu-popup-body" class="text-neutral-600 text-xs md:text-sm leading-relaxed font-light tracking-[0.02em]"></div>
       </div>
     </div>
 
@@ -582,11 +612,31 @@
     </a>
 
     <script>
+      // ==================== VACATION POPUP LOGIC ====================
+      function openVacationPopup() {
+        const popup = document.getElementById('vacation-popup');
+        if (popup) {
+          popup.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeVacationPopup() {
+        const popup = document.getElementById('vacation-popup');
+        if (popup) {
+          popup.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      }
+
+      document.getElementById('vacation-popup-close')?.addEventListener('click', closeVacationPopup);
+      document.getElementById('vacation-popup-backdrop')?.addEventListener('click', closeVacationPopup);
+
       // ==================== MENU ITEM DETAIL POPUP ====================
       const MENU_POPUP_CONTENT = {
         entree: {
           title: '<span lang="fr">Entrée</span><span lang="en">Starter</span>',
-          body: '<span lang="fr">Assortiment de legumes marinés</span><span lang="en">Assortment of marinated vegetables</span>'
+          body: '<span lang="fr">Assortiment de légumes marinés</span><span lang="en">Assortment of marinated vegetables</span>'
         },
         dessert: {
           title: '<span lang="fr">Dessert</span><span lang="en">Dessert</span>',
@@ -611,7 +661,10 @@
       document.getElementById('menu-popup-close').addEventListener('click', closeMenuPopup);
       document.getElementById('menu-popup-backdrop').addEventListener('click', closeMenuPopup);
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeMenuPopup();
+        if (e.key === 'Escape') {
+          closeMenuPopup();
+          closeVacationPopup();
+        }
       });
 
       // ==================== SUPABASE MENU LOADER WITH CATEGORY FILTER ====================
@@ -698,7 +751,6 @@
           </div>`;
       }
 
-      // Group items by subcategory, preserving first-seen order
       function groupBySubcategory(items) {
         const groups = [];
         const map = {};
@@ -733,7 +785,6 @@
 
         emptyEl.className = 'hidden';
 
-        // All categories: group by subcategory, list view, one image per subcategory
         gridEl.className = "flex flex-col gap-12";
 
         const groups = groupBySubcategory(filtered);
@@ -744,7 +795,6 @@
 
           if (!group.subcategory_fr) return `<div>${itemsHtml}</div>`;
 
-          // Find first item with image_url in this group for subcategory photo
           const imgItem = group.items.find(i => i.image_url && i.image_url.trim());
           const imgHtml = imgItem ? `
             <div class="w-full max-w-2xl mx-auto aspect-[16/9] overflow-hidden rounded-lg shadow-sm border border-neutral-100 mb-6">
