@@ -272,7 +272,7 @@
             </div>
 
             <div class="pt-2">
-              <a href="https://umjqopsyrylnvwkranvw.supabase.co/storage/v1/object/public/pdf/kokoya_emp_092026.pdf" target="_blank" class="inline-flex items-center space-x-3 group text-base md:text-lg tracking-[0.05em] text-neutral-900 font-extrabold hover:text-bronze-300 transition-colors border-b-2 border-neutral-900 hover:border-bronze-300 pb-2">
+              <a href="https://umjqopsyrylnvwkranvw.supabase.co/storage/v1/object/public/pdf/kokoya_emp_062026.pdf" target="_blank" class="inline-flex items-center space-x-3 group text-base md:text-lg tracking-[0.05em] text-neutral-900 font-extrabold hover:text-bronze-300 transition-colors border-b-2 border-neutral-900 hover:border-bronze-300 pb-2">
                 <i class="ri-file-pdf-line group-hover:scale-110 transition-transform duration-300 text-bronze-300 text-xl flex-shrink-0"></i>
                 <span>
                   <span lang="fr">Télécharger le menu à emporter</span>
@@ -368,12 +368,12 @@
             <div class="bg-amber-50/70 border-l-4 border-bronze-300 p-6 md:p-8 rounded-r-lg text-left mt-6">
               <p class="text-lg md:text-xl font-bold text-neutral-900 leading-relaxed tracking-[0.02em] space-y-2">
                 <span lang="fr" class="block">
-                  ⚠️ Les réservations doivent être effectuées <span class="underline">au plus tard 1 jour à l'avance</span>. <br>
+                  ⚠️ Nous acceptons les demandes de réservation <span class="underline">uniquement à partir de 1 jour à l'avance</span>. <br>
                   <span class="text-red-700 font-extrabold block mt-2 mb-2">Tant que vous n'avez pas reçu notre e-mail de confirmation, your réservation n'est PAS validée !</span>
                   Pour les réservations du jour même, la priorité est accordée aux appels téléphoniques (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
                 <span lang="en" class="block">
-                  ⚠️ Reservations must be made <span class="underline">no later than 1 day in advance</span>. <br>
+                  ⚠️ We accept booking requests <span class="underline">only from 1 day in advance</span>. <br>
                   <span class="text-red-700 font-extrabold block mt-2 mb-2">Without our written confirmation email, your reservation is NOT completed!</span>
                   For same-day bookings, priority is given exclusively to phone calls (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
@@ -564,6 +564,55 @@
         <p class="text-neutral-500">© 2026 KOKOYA PARIS. Tous droits réservés.</p>
       </div>
     </footer>
+
+<!-- ==================== VACATION POPUP (COMPACT & SEETHROUGH) ==================== -->
+    <div id="vacation-popup" class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div id="vacation-popup-backdrop" class="absolute inset-0 backdrop-blur-sm"></div>
+      <div class="relative bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl max-w-xs w-full px-6 pt-10 pb-7 border border-neutral-100 text-center space-y-3">
+
+        <!-- Close button: large -->
+        <button type="button" id="vacation-popup-close" class="absolute top-3 right-3 text-3xl text-neutral-400 hover:text-neutral-900 transition-colors leading-none">
+          <i class="ri-close-line"></i>
+        </button>
+
+        <!-- Main text: large & prominent -->
+        <div class="space-y-1">
+          <h3 class="text-2xl md:text-3xl font-bold text-neutral-900 tracking-[0.03em] leading-tight">
+            <span lang="fr">Fermeture</span>
+          </h3>
+          <p class="text-xl md:text-2xl font-bold text-bronze-400 tracking-[0.02em]">
+            <span lang="fr">Les 25, 26 décembre et 1er, 2 janvier.</span></p>
+            <p class="text-base text-red-700"><i>We will be closed on Dec. 25, 26 and Jan. 1, 2.</i></p>
+          
+        </div>
+
+        <!-- Small message -->
+        <p class="text-xs text-neutral-500 leading-relaxed font-light pt-1">
+          <span lang="fr">Toute l'équipe vous souhaite d'excellentes vacances et aura le plaisir de vous retrouver dès le 25 août.</span>
+          <span lang="en">The whole team wishes you a wonderful summer and looks forward to welcoming you back on August 25th.</span>
+        </p>
+
+      </div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     <!-- ==================== MENU ITEM DETAIL POPUP ==================== -->
     <div id="menu-popup" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6">
