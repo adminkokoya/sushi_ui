@@ -927,8 +927,9 @@
             }
           });
 
-          const minDate = new Date(today);
-          minDate.setDate(today.getDate() + 1); 
+          // 現在時刻から33時間後（33 * 60分 * 60秒 * 1000ミリ秒）を計算
+          const minDate = new Date(today.getTime() + (33 * 60 * 60 * 1000));
+        
           
           const yyyy = minDate.getFullYear();
           const mm = String(minDate.getMonth() + 1).padStart(2, '0');
