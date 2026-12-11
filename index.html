@@ -373,7 +373,7 @@
                   Pour les réservations du jour même, la priorité est accordée aux appels téléphoniques (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
                 <span lang="en" class="block">
-                  ⚠️ We accept reservation requests <span class="underline">up to one day in advance</span>. <br>
+                  ⚠️ We accept booking requests <span class="underline">p to one day in advance</span>. <br>
                   <span class="text-red-700 font-extrabold block mt-2 mb-2">Without our written confirmation email, your reservation is NOT completed!</span>
                   For same-day bookings, priority is given exclusively to phone calls (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
@@ -482,12 +482,13 @@
               </div>
 
               <div class="flex justify-center">
-                <button type="submit" class="px-16 py-5 bg-neutral-950 hover:bg-bronze-300 text-white font-bold text-xs uppercase tracking-[0.2em] transition-all duration-300 rounded-md">
-                  <span lang="fr">Envoyer ma demande de table</span>
-                  <span lang="en">Submit Reservation Request</span>
-                </button>
-              </div>
-            </form>
+              <button type="submit" class="px-16 py-5 bg-neutral-950 hover:bg-bronze-300 text-white font-bold text-xs uppercase tracking-[0.2em] transition-all duration-300 rounded-md">
+                <span lang="fr">Envoyer ma demande de table</span>
+                <span lang="en">Submit Reservation Request</span>
+              </button>
+            </div>
+            <div id="booking-warning-msg" class="hidden p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-bold rounded-lg text-center"></div>
+          </form>
 
             <div id="booking-success" class="hidden text-center py-10 space-y-4">
               <div class="text-4xl text-bronze-300"><i class="ri-checkbox-circle-line"></i></div>
@@ -912,10 +913,37 @@
 
       window.addEventListener('DOMContentLoaded', async () => {
         const dateInput = document.getElementById('booking-date');
+        const timeSelect = document.getElementById('booking-time');
+        const warningBox = document.getElementById('booking-warning-msg');
+
+        function showBookingWarning(msg) {
+          if (warningBox) {
+            warningBox.textContent = msg;
+            warningBox.classList.remove('hidden');
+          }
+        }
+
+        function hideBookingWarning() {
+          if (warningBox) {
+            warningBox.classList.add('hidden');
+          }
+        }
+
+        // 33時間後の日時を計算する関数
+        function getMinAllowedDateTime() {
+          return new Date(Date.now() + 33 * 60 * 60 * 1000);
+        }
+
         if (dateInput) {
-          const today = new Date();
-          const currentYear = today.getFullYear();
-          
+          // 1. 通信を待たずに「即座に」最小日付（33時間後）をセットする
+          const minDateTime = getMinAllowedDateTime();
+          const yyyy = minDateTime.getFullYear();
+          const mm = String(minDateTime.getMonth() + 1).padStart(2, '0');
+          const dd = String(minDateTime.getDate()).padStart(2, '0');
+          dateInput.min = `${yyyy}-${mm}-${dd}`;
+
+          // 祝日データの取得はバックグラウンドで実行
+          const currentYear = new Date().getFullYear();
           await fetchFrenchHolidays(currentYear);
           await fetchFrenchHolidays(currentYear + 1);
 
@@ -927,37 +955,63 @@
             }
           });
 
-          // 現在時刻から33時間後（33 * 60分 * 60秒 * 1000ミリ秒）を計算
-          const minDate = new Date(today.getTime() + (33 * 60 * 60 * 1000));
-        
-          
-          const yyyy = minDate.getFullYear();
-          const mm = String(minDate.getMonth() + 1).padStart(2, '0');
-          const dd = String(minDate.getDate()).padStart(2, '0');
-          dateInput.min = `${yyyy}-${mm}-${dd}`;
+          // 33時間以内かどうかを厳密にチェックする関数（日付＋時間）
+          function validate33Hours() {
+            hideBookingWarning();
+            const selectedDateStr = dateInput.value;
+            if (!selectedDateStr) return true;
 
-          dateInput.addEventListener('input', (e) => {
-            const selectedDateStr = e.target.value; 
-            const day = new Date(selectedDateStr).getDay();
+            const minAllowed = getMinAllowedDateTime();
+            const selectedTimeStr = timeSelect && timeSelect.value ? timeSelect.value : '23:59';
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
+            const [hh, min] = selectedTimeStr.split(':').map(Number);
+            const selectedDateTime = new Date(y, m - 1, d, hh, min, 0);
+
+            if (selectedDateTime < minAllowed) {
+              showBookingWarning("Les réservations en ligne doivent être effectuées au moins 33 heures à l'avance. / Online reservations must be made at least 33 hours in advance.");
+              if (timeSelect && timeSelect.value) {
+                timeSelect.value = "";
+              } else {
+                dateInput.value = "";
+              }
+              return false;
+            }
+            return true;
+          }
+
+          dateInput.addEventListener('change', (e) => {
+            const selectedDateStr = e.target.value;
+            if (!selectedDateStr) return;
+
+            const [y, m, d] = selectedDateStr.split('-').map(Number);
+            const day = new Date(y, m - 1, d).getDay();
 
             if (day === 0 || day === 1) {
-              alert("Le restaurant est fermé les dimanches et lundis. / The restaurant is closed on Sundays and Mondays.");
+              showBookingWarning("Le restaurant est fermé les dimanches et lundis. / The restaurant is closed on Sundays and Mondays.");
               e.target.value = "";
               return;
             }
 
             if (frenchPublicHolidays.includes(selectedDateStr)) {
-              alert("Le restaurant est fermé les jours fériés. / The restaurant is closed on public holidays.");
+              showBookingWarning("Le restaurant est fermé les jours fériés. / The restaurant is closed on public holidays.");
               e.target.value = "";
               return;
             }
 
             if (dynamicClosingDates.includes(selectedDateStr)) {
-              alert("Le restaurant est exceptionnellement fermé à cette date. / The restaurant is exceptionally closed.");
+              showBookingWarning("Le restaurant est exceptionnellement fermé à cette date. / The restaurant is exceptionally closed.");
               e.target.value = "";
               return;
             }
+
+            validate33Hours();
           });
+
+          if (timeSelect) {
+            timeSelect.addEventListener('change', () => {
+              validate33Hours();
+            });
+          }
         }
       });
 
