@@ -373,7 +373,7 @@
                   Pour les réservations du jour même, la priorité est accordée aux appels téléphoniques (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
                 <span lang="en" class="block">
-                  ⚠️ We accept booking requests <span class="underline">p to one day in advance</span>. <br>
+                  ⚠️ We accept booking requests <span class="underline">up to one day in advance</span>. <br>
                   <span class="text-red-700 font-extrabold block mt-2 mb-2">Without our written confirmation email, your reservation is NOT completed!</span>
                   For same-day bookings, priority is given exclusively to phone calls (<a href="tel:0144909812" class="underline hover:text-bronze-300">01 44 90 98 12</a>).
                 </span>
@@ -487,7 +487,6 @@
                 <span lang="en">Submit Reservation Request</span>
               </button>
             </div>
-            <div id="booking-warning-msg" class="hidden p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-bold rounded-lg text-center"></div>
           </form>
 
             <div id="booking-success" class="hidden text-center py-10 space-y-4">
@@ -610,6 +609,27 @@
       </div>
     </div>
 
+    <!-- ==================== BOOKING WARNING POPUP ==================== -->
+    <div id="booking-warning-popup" class="hidden fixed inset-0 z-[110] flex items-center justify-center p-6">
+      <div id="booking-warning-backdrop" class="absolute inset-0 bg-neutral-950/60 backdrop-blur-sm"></div>
+      <div class="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center space-y-5 border border-neutral-100">
+        <button type="button" id="booking-warning-close" class="absolute top-4 right-4 text-2xl text-neutral-400 hover:text-neutral-900 transition-colors cursor-pointer">
+          <i class="ri-close-line"></i>
+        </button>
+        <div class="text-4xl text-red-600">
+          <i class="ri-error-warning-line"></i>
+        </div>
+        <h3 class="text-xl font-bold text-neutral-900 tracking-[0.05em]">
+          <span lang="fr">Réservation impossible</span>
+          <span lang="en">Booking Unavailable</span>
+        </h3>
+        <p id="booking-warning-text" class="text-neutral-700 text-base leading-relaxed font-medium"></p>
+        <button type="button" id="booking-warning-ok" class="w-full py-3 bg-neutral-900 hover:bg-bronze-300 text-white font-bold text-xs uppercase tracking-[0.2em] rounded-lg transition-colors cursor-pointer">
+          OK
+        </button>
+      </div>
+    </div>
+
     <a href="#" class="fixed bottom-8 right-8 z-40 bg-neutral-950 text-white w-12 h-12 flex items-center justify-center rounded-full opacity-0 hover:bg-bronze-300 shadow-lg transition-all duration-300" id="scroll-up">
       <i class="ri-arrow-up-line text-xl"></i>
     </a>
@@ -657,10 +677,37 @@
       if (vacationCloseBtn) vacationCloseBtn.addEventListener('click', closeVacationPopup);
       if (vacationBackdrop) vacationBackdrop.addEventListener('click', closeVacationPopup);
 
+      // ==================== BOOKING WARNING POPUP CONTROLLER ====================
+      function showBookingWarningPopup(msg) {
+        const popup = document.getElementById('booking-warning-popup');
+        const textEl = document.getElementById('booking-warning-text');
+        if (popup && textEl) {
+          textEl.innerHTML = msg;
+          popup.classList.remove('hidden');
+          document.body.style.overflow = 'hidden';
+        }
+      }
+
+      function closeBookingWarningPopup() {
+        const popup = document.getElementById('booking-warning-popup');
+        if (popup) {
+          popup.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      }
+
+      const bwClose = document.getElementById('booking-warning-close');
+      const bwBackdrop = document.getElementById('booking-warning-backdrop');
+      const bwOk = document.getElementById('booking-warning-ok');
+      if (bwClose) bwClose.addEventListener('click', closeBookingWarningPopup);
+      if (bwBackdrop) bwBackdrop.addEventListener('click', closeBookingWarningPopup);
+      if (bwOk) bwOk.addEventListener('click', closeBookingWarningPopup);
+
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           closeMenuPopup();
           closeVacationPopup();
+          closeBookingWarningPopup();
         }
       });
 
@@ -877,10 +924,10 @@
 
       // ==================== DATE & CLOSING CONTROLS ====================
       const CLOSING_PERIODS = [
-        { start: '2027-08-03', end: '2027-08-23' }, 
+        { start: '2027-08-03', end: '2027-08-23'}, 
       ];
 
-      const SPECIAL_CLOSING_DATES = ['2026-12-26','2027-01-02'
+      const SPECIAL_CLOSING_DATES = [ '2026-12-26','2027-01-02'
       ];
 
       let frenchPublicHolidays = [];
@@ -911,28 +958,80 @@
         return dates;
       }
 
+      let dynamicClosingDates = [...SPECIAL_CLOSING_DATES];
+      CLOSING_PERIODS.forEach(period => {
+        if (period.start && period.end) {
+          const dates = getDatesInRange(period.start, period.end);
+          dynamicClosingDates = [...dynamicClosingDates, ...dates];
+        }
+      });
+
+      // 33時間後の日時を計算する関数
+      function getMinAllowedDateTime() {
+        return new Date(Date.now() + 33 * 60 * 60 * 1000);
+      }
+
+      // 日付・時間の総合バリデーション（入力時＆送信時の両方で実行）
+      function validateBookingDateTime(isSubmitting = false) {
+        const dateInput = document.getElementById('booking-date');
+        const timeSelect = document.getElementById('booking-time');
+        if (!dateInput) return true;
+
+        const selectedDateStr = dateInput.value;
+        if (!selectedDateStr) {
+          if (isSubmitting) {
+            showBookingWarningPopup("Veuillez sélectionner une date.<br>Please select a date.");
+            return false;
+          }
+          return true;
+        }
+
+        const [y, m, d] = selectedDateStr.split('-').map(Number);
+        const day = new Date(y, m - 1, d).getDay();
+
+        // 1. 日曜・月曜ブロック
+        if (day === 0 || day === 1) {
+          showBookingWarningPopup("Le restaurant est fermé les dimanches et lundis.<br>The restaurant is closed on Sundays and Mondays.");
+          dateInput.value = "";
+          return false;
+        }
+
+        // 2. フランス祝日ブロック
+        if (frenchPublicHolidays.includes(selectedDateStr)) {
+          showBookingWarningPopup("Le restaurant est fermé les jours fériés.<br>The restaurant is closed on public holidays.");
+          dateInput.value = "";
+          return false;
+        }
+
+        // 3. 特別休業日ブロック
+        if (dynamicClosingDates.includes(selectedDateStr)) {
+          showBookingWarningPopup("Le restaurant est exceptionnellement fermé à cette date.<br>The restaurant is exceptionally closed on this date.");
+          dateInput.value = "";
+          return false;
+        }
+
+        // 4. 33時間前ブロック（日付と時間の組み合わせで厳密判定）
+        const minAllowed = getMinAllowedDateTime();
+        const selectedTimeStr = timeSelect && timeSelect.value ? timeSelect.value : '23:59';
+        const [hh, min] = selectedTimeStr.split(':').map(Number);
+        const selectedDateTime = new Date(y, m - 1, d, hh, min, 0);
+
+        if (selectedDateTime < minAllowed) {
+          showBookingWarningPopup("Les réservations en ligne doivent être effectuées au moins 33 heures à l'avance.<br>Online reservations must be made at least 33 hours in advance.");
+          if (timeSelect && timeSelect.value) {
+            timeSelect.value = "";
+          } else {
+            dateInput.value = "";
+          }
+          return false;
+        }
+
+        return true;
+      }
+
       window.addEventListener('DOMContentLoaded', async () => {
         const dateInput = document.getElementById('booking-date');
         const timeSelect = document.getElementById('booking-time');
-        const warningBox = document.getElementById('booking-warning-msg');
-
-        function showBookingWarning(msg) {
-          if (warningBox) {
-            warningBox.textContent = msg;
-            warningBox.classList.remove('hidden');
-          }
-        }
-
-        function hideBookingWarning() {
-          if (warningBox) {
-            warningBox.classList.add('hidden');
-          }
-        }
-
-        // 33時間後の日時を計算する関数
-        function getMinAllowedDateTime() {
-          return new Date(Date.now() + 33 * 60 * 60 * 1000);
-        }
 
         if (dateInput) {
           // 1. 通信を待たずに「即座に」最小日付（33時間後）をセットする
@@ -947,69 +1046,13 @@
           await fetchFrenchHolidays(currentYear);
           await fetchFrenchHolidays(currentYear + 1);
 
-          let dynamicClosingDates = [...SPECIAL_CLOSING_DATES];
-          CLOSING_PERIODS.forEach(period => {
-            if (period.start && period.end) {
-              const dates = getDatesInRange(period.start, period.end);
-              dynamicClosingDates = [...dynamicClosingDates, ...dates];
-            }
-          });
-
-          // 33時間以内かどうかを厳密にチェックする関数（日付＋時間）
-          function validate33Hours() {
-            hideBookingWarning();
-            const selectedDateStr = dateInput.value;
-            if (!selectedDateStr) return true;
-
-            const minAllowed = getMinAllowedDateTime();
-            const selectedTimeStr = timeSelect && timeSelect.value ? timeSelect.value : '23:59';
-            const [y, m, d] = selectedDateStr.split('-').map(Number);
-            const [hh, min] = selectedTimeStr.split(':').map(Number);
-            const selectedDateTime = new Date(y, m - 1, d, hh, min, 0);
-
-            if (selectedDateTime < minAllowed) {
-              showBookingWarning("Les réservations en ligne doivent être effectuées au moins 33 heures à l'avance. / Online reservations must be made at least 33 hours in advance.");
-              if (timeSelect && timeSelect.value) {
-                timeSelect.value = "";
-              } else {
-                dateInput.value = "";
-              }
-              return false;
-            }
-            return true;
-          }
-
-          dateInput.addEventListener('change', (e) => {
-            const selectedDateStr = e.target.value;
-            if (!selectedDateStr) return;
-
-            const [y, m, d] = selectedDateStr.split('-').map(Number);
-            const day = new Date(y, m - 1, d).getDay();
-
-            if (day === 0 || day === 1) {
-              showBookingWarning("Le restaurant est fermé les dimanches et lundis. / The restaurant is closed on Sundays and Mondays.");
-              e.target.value = "";
-              return;
-            }
-
-            if (frenchPublicHolidays.includes(selectedDateStr)) {
-              showBookingWarning("Le restaurant est fermé les jours fériés. / The restaurant is closed on public holidays.");
-              e.target.value = "";
-              return;
-            }
-
-            if (dynamicClosingDates.includes(selectedDateStr)) {
-              showBookingWarning("Le restaurant est exceptionnellement fermé à cette date. / The restaurant is exceptionally closed.");
-              e.target.value = "";
-              return;
-            }
-
-            validate33Hours();
+          dateInput.addEventListener('change', () => {
+            validateBookingDateTime(false);
           });
 
           if (timeSelect) {
             timeSelect.addEventListener('change', () => {
-              validate33Hours();
+              validateBookingDateTime(false);
             });
           }
         }
@@ -1120,6 +1163,12 @@
 
       bookingForm.addEventListener('submit', (e) => {
         e.preventDefault();
+
+        // 送信ボタンを押した瞬間にも最終チェックを実行（違反していれば送信を完全ブロック）
+        if (!validateBookingDateTime(true)) {
+          return;
+        }
+
         const payload = {
           _subject: 'Reservation from https://kokoyaparis.com',
           Nom_Prenom: bookingForm.name.value,
